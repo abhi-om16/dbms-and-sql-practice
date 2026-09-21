@@ -1,0 +1,17 @@
+CREATE TABLE BOOKS(
+book_id int,
+title varchar(100),
+author varchar(50),
+price int
+);
+INSERT INTO BOOKS(book_id, title, author, price)
+VALUES
+(101, 'The Hobbit', 'J.R.R. Tolkien', 15),
+(102, '1984', 'George Orwell', 12),
+(103, 'The Greatest Gatsby', 'F. Scott Fitzgerald', 10);
+UPDATE BOOKS
+SET price = 14
+WHERE book_id = 102;
+DELETE FROM BOOKS
+WHERE title = 'The Greatest Gatsby';
+SELECT * FROM BOOKS
