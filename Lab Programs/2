@@ -1,0 +1,35 @@
+create table employee
+(
+    empno int,
+    ename varchar(50),
+    job varchar(50),
+    mgr int,
+    sal decimal(10,2)
+);
+desc employee;
+
+-- (i)
+alter table employee add commission int;
+desc employee;
+
+-- (ii)  (here i need to insert 6 values because commission is added)
+INSERT INTO employee VALUES
+(1, 'Bavuma', 'Captain', 11, 90000, 5000),
+(2, 'Markram', 'Batting All rounder', 4, 84000, 4500),
+(3, 'Rabada', 'Fast Bowler', 25, 88000, 4000),
+(4, 'Klaasen', 'Wicketkeeper Batter', 45, 92000, 6000),
+(5, 'Maharaj', 'Spin Bowler', 16, 78000, 3500);
+
+SELECT * FROM employee;
+
+-- (iii)
+update employee set job = 'Premium Fast Bowler' where mgr = 25;
+select * from employee;
+
+-- (iv)
+alter table employee rename column ename to cricketer_name;
+select * from employee;
+
+-- (v)
+delete from employee where empno = 5;
+select * from employee;
