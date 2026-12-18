@@ -1,0 +1,38 @@
+CREATE TABLE customers (
+    id INT,
+    name VARCHAR(50),
+    address VARCHAR(50),
+    age INT,
+    sal DECIMAL(10,2)
+);
+
+DESC customers;
+
+INSERT INTO customers VALUES
+(1, 'Aarav Sharma', 'Bengaluru', 28, 45000.00),
+(2, 'Priya Patel', 'Mumbai', 34, 62500.50),
+(3, 'Rohan Verma', 'Delhi', 25, 38000.75);
+
+SELECT * FROM customers;
+
+DELIMITER $$
+
+CREATE TRIGGER sal_diff 
+BEFORE UPDATE ON customers 
+FOR EACH ROW 
+BEGIN
+    SET @new_sal_diff = NEW.sal;
+    SET @old_sal_diff = OLD.sal;
+    SET @sal_diff_disp = NEW.sal - OLD.sal;
+END$$
+
+DELIMITER ;
+
+SHOW TRIGGERS WHERE `Table` = 'customers';
+
+UPDATE customers SET sal = 50000.00 WHERE id = 1;
+
+SELECT 
+    @new_sal_diff AS 'Current salary',
+    @old_sal_diff AS 'Previous salary',
+    @sal_diff_disp AS 'Salary difference';
