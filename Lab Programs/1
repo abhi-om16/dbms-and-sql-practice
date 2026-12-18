@@ -1,0 +1,35 @@
+CREATE TABLE employee (
+    empno INT,
+    ename VARCHAR(50),
+    job VARCHAR(50),
+    mgr_no INT,
+    salary DECIMAL(10,2),
+    commission DECIMAL(10,2)
+);
+
+DESC employee;
+
+-- (ii)
+INSERT INTO employee VALUES
+(101, 'Gurbaz', 'Wicketkeeper', 121, 50000, 200),
+(102, 'Ibrahim', 'Captain', 122, 55000, 300),
+(103, 'Rashid', 'Karamati', 123, 90000, 4000);
+
+SELECT * FROM employee;
+set autocommit = 0;
+insert into employee values(104,'Nabi','All Rounder',124,74000,500);
+rollback;
+select * from employee;
+
+-- (iii)
+alter table employee modify ename varchar(50) not null;
+alter table employee modify empno int primary key;
+desc employee;
+
+-- (iv)
+INSERT INTO employee VALUES (NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO employee VALUES (NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO employee VALUES (NULL, NULL, NULL, NULL, NULL, NULL);
+
+SELECT * FROM employee;
+-- there will be error in the iv because in iii i have put empno as primary key
