@@ -1,0 +1,54 @@
+
+-- Create table
+CREATE TABLE employee (
+    eid INT,
+    ename VARCHAR(15),
+    age INT,
+    sal INT
+);
+
+-- Insert records
+INSERT INTO employee VALUES
+(10,'abhi',35,10000),
+(20,'rohith',30,9000),
+(30,'david',28,9000),
+(40,'rahul',25,4000),
+(50,'pramod',23,5000),
+(60,'suraj',19,3500);
+
+-- Create procedure
+DELIMITER //
+
+CREATE PROCEDURE cursor_demo()
+BEGIN
+    DECLARE id INT;
+    DECLARE name VARCHAR(15);
+    DECLARE a INT;
+    DECLARE s INT;
+    DECLARE done INT DEFAULT 0;
+
+    DECLARE c1 CURSOR FOR
+    SELECT * FROM employee;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    OPEN c1;
+
+    read_loop: LOOP
+        FETCH c1 INTO id, name, a, s;
+
+        IF done = 1 THEN
+            LEAVE read_loop;
+        END IF;
+
+        SELECT id, name, a, s;
+    END LOOP;
+
+    CLOSE c1;
+END //
+
+DELIMITER ;
+
+-- Execute procedure
+CALL cursor_demo();
+select * from employee;
