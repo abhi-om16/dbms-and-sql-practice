@@ -1,0 +1,218 @@
+
+-- DBMS PROGRAM 3: COMPANY DATABASE
+
+-- 1. CREATE TABLES
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+DROP TABLE IF EXISTS works_on, project, dlocation, employee, department;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE department (
+    dno INT PRIMARY KEY,
+    dname VARCHAR(25),
+    mgrstartdate DATE,
+    mgrssn INT
+);
+
+CREATE TABLE employee (
+    ssn INT PRIMARY KEY,
+    fname VARCHAR(25),
+    lname VARCHAR(25),
+    address VARCHAR(45),
+    sex CHAR(1),
+    salary DECIMAL(10,2),
+    superssn INT,
+    dno INT,
+    FOREIGN KEY (superssn) REFERENCES employee(ssn),
+    FOREIGN KEY (dno) REFERENCES department(dno)
+);
+
+ALTER TABLE department
+ADD FOREIGN KEY (mgrssn) REFERENCES employee(ssn);
+
+CREATE TABLE dlocation (
+    dloc VARCHAR(20),
+    dno INT,
+    PRIMARY KEY (dno, dloc),
+    FOREIGN KEY (dno) REFERENCES department(dno)
+);
+
+CREATE TABLE project (
+    pno INT PRIMARY KEY,
+    pname VARCHAR(20),
+    plocation VARCHAR(20),
+    dno INT,
+    FOREIGN KEY (dno) REFERENCES department(dno)
+);
+
+CREATE TABLE works_on (
+    hours INT,
+    ssn INT,
+    pno INT,
+    PRIMARY KEY (ssn, pno),
+    FOREIGN KEY (ssn) REFERENCES employee(ssn),
+    FOREIGN KEY (pno) REFERENCES project(pno)
+);
+
+
+-- 2. INSERT EMPLOYEE RECORDS
+
+INSERT INTO employee (ssn, fname, lname, address, sex, salary) VALUES
+(101,'john','scott','bangalore','m',450000),
+(102,'james','smith','bangalore','m',500000),
+(103,'hearn','baker','bangalore','m',700000),
+(104,'edward','scott','mysore','m',500000),
+(105,'pavan','hegde','mangalore','m',650000),
+(106,'girish','malya','mysore','m',450000),
+(107,'neha','sn','bangalore','f',800000),
+(108,'ahana','k','mangalore','f',350000),
+(109,'santhosh','kumar','mangalore','m',300000),
+(110,'veena','m','mysore','f',600000),
+(111,'nagesh','hr','bangalore','m',500000);
+
+
+-- 3. INSERT DEPARTMENT RECORDS
+
+INSERT INTO department VALUES
+(1,'accounts','2001-01-01',109),
+(2,'it','2016-08-01',111),
+(3,'ece','2008-06-01',101),
+(4,'ise','2015-08-01',110),
+(5,'cse','2002-06-01',106);
+
+
+-- 4. UPDATE EMPLOYEE RECORDS
+
+UPDATE employee
+SET superssn = CASE ssn
+    WHEN 102 THEN 103
+    WHEN 103 THEN 104
+    WHEN 104 THEN 105
+    WHEN 105 THEN 106
+    WHEN 106 THEN 107
+    WHEN 108 THEN 109
+    ELSE NULL
+END,
+dno = CASE ssn
+    WHEN 101 THEN 3
+    WHEN 102 THEN 5
+    WHEN 103 THEN 5
+    WHEN 104 THEN 5
+    WHEN 105 THEN 5
+    WHEN 106 THEN 5
+    WHEN 107 THEN 5
+    WHEN 108 THEN 1
+    WHEN 109 THEN 1
+    WHEN 110 THEN 4
+    WHEN 111 THEN 2
+END;
+
+
+-- 5. INSERT DLOCATION RECORDS
+
+INSERT INTO dlocation VALUES
+('bangalore',1),
+('bangalore',2),
+('bangalore',3),
+('mangalore',4),
+('mangalore',5);
+
+
+-- 6. INSERT PROJECT RECORDS
+
+INSERT INTO project VALUES
+(100,'iot','bangalore',5),
+(101,'cloud','bangalore',5),
+(102,'bigdata','bangalore',5),
+(103,'sensors','bangalore',3),
+(104,'bank management','bangalore',1),
+(105,'salary management','bangalore',1),
+(106,'openstack','bangalore',4),
+(107,'smart city','bangalore',2);
+
+
+-- 7. INSERT WORKS_ON RECORDS
+
+INSERT INTO works_on VALUES
+(4,102,100),
+(6,102,101),
+(8,102,102),
+(10,103,100),
+(3,105,100),
+(4,106,101),
+(5,107,102),
+(6,104,102),
+(7,101,103),
+(5,108,104),
+(6,109,105),
+(4,110,106),
+(10,111,107);
+
+
+-- 8. QUERIES
+
+-- 3.1 PROJECTS INVOLVING EMPLOYEE 'SCOTT'
+
+SELECT p.pno
+FROM project p
+JOIN works_on w ON p.pno = w.pno
+JOIN employee e ON w.ssn = e.ssn
+WHERE e.lname = 'scott'
+
+UNION
+
+SELECT p.pno
+FROM project p
+JOIN department d ON p.dno = d.dno
+JOIN employee e ON d.mgrssn = e.ssn
+WHERE e.lname = 'scott';
+
+
+-- 3.2 10% SALARY INCREMENT FOR IOT PROJECT
+
+SELECT e.fname, e.lname,
+       e.salary * 1.1 AS incr_sal
+FROM employee e
+JOIN works_on w ON e.ssn = w.ssn
+JOIN project p ON w.pno = p.pno
+WHERE p.pname = 'iot';
+
+
+-- 3.3 SUM, MAX, MIN AND AVG SALARY OF ACCOUNTS
+
+SELECT SUM(e.salary) AS total_sal,
+       MAX(e.salary) AS max_sal,
+       MIN(e.salary) AS min_sal,
+       AVG(e.salary) AS avg_sal
+FROM employee e
+JOIN department d ON e.dno = d.dno
+WHERE d.dname = 'accounts';
+
+
+-- 3.4 EMPLOYEES WORKING ON ALL DEPARTMENT 5 PROJECTS
+
+SELECT e.fname, e.lname
+FROM employee e
+WHERE NOT EXISTS (
+    SELECT *
+    FROM project p
+    WHERE p.dno = 5
+    AND NOT EXISTS (
+        SELECT *
+        FROM works_on w
+        WHERE w.ssn = e.ssn
+        AND w.pno = p.pno
+    )
+);
+
+
+-- 3.5 DEPARTMENTS WITH MORE THAN 5 EMPLOYEES
+
+SELECT d.dno,
+       COUNT(CASE WHEN e.salary > 600000 THEN 1 END) AS emp_count
+FROM department d
+JOIN employee e ON d.dno = e.dno
+GROUP BY d.dno
+HAVING COUNT(*) > 5;
